@@ -32,7 +32,6 @@
         .canvas-area.grid-mode .central-big-btn { position: static !important; width: 100%; }
         .central-big-btn { position: absolute; width: 210px; min-height: 125px; background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 20px 14px; text-align: center; cursor: grab; box-shadow: 0 4px 10px rgba(0,0,0,0.08); user-select: none; touch-action: none; display: flex; flex-direction: column; justify-content: center; }
         .central-big-btn:hover { background: #eff6ff; box-shadow: 0 8px 16px rgba(0,102,204,0.18); }
-        .central-big-btn:active { cursor: grabbing; z-index: 50; }
         .central-big-btn .number { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
         .central-big-btn .sub { font-size: 13px; color: var(--muted); }
         .central-big-btn .drag-tag { font-size: 10px; color: #94a3b8; margin-top: 8px; }
@@ -111,258 +110,297 @@
             <div class="form-group"><label>Номер / Название ЦХМ</label><input type="text" id="newNumber" placeholder="Например: ЦХМ №1" required></div>
             <div class="form-group"><label>Назначение (кратко)</label><input type="text" id="newSub" placeholder="Например: Низкотемпературная"></div>
             <div class="form-group"><label>Дата запуска в эксплуатацию</label><input type="date" id="newDate" required></div>
-Компрессоры
+            <div class="form-group"><label>Компрессоры</label><input type="text" id="newCompressors" placeholder="Например: 4 × Bitzer 6FE-44Y" required></div>
 Сохранить ЦХМ
+ 3.  Нажмите зелёную кнопку **Commit changes...** и подтвердите сохранение.
 
+---
 
+### Шаг 2. Создайте рядом второй файл `app.js`
+1.  Нажмите на значок **`+`** слева вверху над списком файлов (рядом с `Files` / `main`) и выберите **Create new file**.
+2.  В поле имени файла впишите: **`app.js`**
+3.  Вставьте этот код целиком:
+
+```javascript
 const SUPABASE_URL = 'ВАШ_PROJECT_URL';
 const SUPABASE_KEY = 'ВАШ_ANON_PUBLIC_KEY';
+
 const rcsList = new Array(
-"РЦ-1", "РЦ-2", "РЦ-3", "РЦ-4", "РЦ-5", "РЦ-6", "РЦ-7",
-"РЦ-8", "РЦ-9", "РЦ-10", "РЦ-11", "РЦ-12", "РЦ-13", "РЦ-14"
+    "РЦ-1", "РЦ-2", "РЦ-3", "РЦ-4", "РЦ-5", "РЦ-6", "РЦ-7",
+    "РЦ-8", "РЦ-9", "РЦ-10", "РЦ-11", "РЦ-12", "РЦ-13", "РЦ-14"
 );
+
 let currentRc = rcsList.at(0);
 let currentMo = "МО-1";
 let viewMode = "plan";
 let selectedCentral = null;
 let db = null;
 let useCloud = false;
+
 let moMap = {};
 rcsList.forEach(function(rc) {
-moMap[rc] = new Array("МО-1", "МО-2", "МО-3", "МО-4", "МО-5");
+    moMap[rc] = new Array("МО-1", "МО-2", "МО-3", "МО-4", "МО-5");
 });
+
 let centralsData = new Array({
-id: 1,
-rc: "РЦ-1",
-mo: "МО-1",
-number: "ЦХМ №1",
-sub: "Низкотемпературная",
-start_date: "2021-05-15",
-compressors: "4 × Bitzer 6FE-44Y-40P",
-pos_x: 40,
-pos_y: 40,
-docs: new Array()
+    id: 1,
+    rc: "РЦ-1",
+    mo: "МО-1",
+    number: "ЦХМ №1",
+    sub: "Низкотемпературная",
+    start_date: "2021-05-15",
+    compressors: "4 × Bitzer 6FE-44Y-40P",
+    pos_x: 40,
+    pos_y: 40,
+    docs: new Array()
 });
+
 function saveLocal() {
-try {
-localStorage.setItem('fridge_mo_data_v2', JSON.stringify(centralsData));
-localStorage.setItem('fridge_mo_map_v2', JSON.stringify(moMap));
-} catch (e) {}
+    try {
+        localStorage.setItem('fridge_mo_data_v3', JSON.stringify(centralsData));
+        localStorage.setItem('fridge_mo_map_v3', JSON.stringify(moMap));
+    } catch (e) {}
 }
+
 function loadLocal() {
-try {
-const savedData = localStorage.getItem('fridge_mo_data_v2');
-const savedMap = localStorage.getItem('fridge_mo_map_v2');
-if (savedData) centralsData = JSON.parse(savedData);
-if (savedMap) moMap = JSON.parse(savedMap);
-} catch (e) {}
+    try {
+        const savedData = localStorage.getItem('fridge_mo_data_v3');
+        const savedMap = localStorage.getItem('fridge_mo_map_v3');
+        if (savedData) centralsData = JSON.parse(savedData);
+        if (savedMap) moMap = JSON.parse(savedMap);
+    } catch (e) {}
 }
+
 function calculateDuration(dateString) {
-const start = new Date(dateString);
-const now = new Date();
-if (isNaN(start.getTime())) return "Не указана";
-let years = now.getFullYear() - start.getFullYear();
-let months = now.getMonth() - start.getMonth();
-if (now.getDate() < start.getDate()) months--;
-if (months < 0) { years--; months += 12; }
-let res = new Array();
-if (years > 0) res.push(years + " г.");
-if (months > 0) res.push(months + " мес.");
-return res.length > 0 ? res.join(" ") : "Менее месяца";
+    const start = new Date(dateString);
+    const now = new Date();
+    if (isNaN(start.getTime())) return "Не указана";
+    let years = now.getFullYear() - start.getFullYear();
+    let months = now.getMonth() - start.getMonth();
+    if (now.getDate() < start.getDate()) months--;
+    if (months < 0) { years--; months += 12; }
+    let res = new Array();
+    if (years > 0) res.push(years + " г.");
+    if (months > 0) res.push(months + " мес.");
+    return res.length > 0 ? res.join(" ") : "Менее месяца";
 }
+
 function renderTabs() {
-const container = document.getElementById('tabsContainer');
-container.innerHTML = '';
-rcsList.forEach(function(rc) {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'tab-btn' + (rc === currentRc ? ' active' : '');
-btn.textContent = rc;
-btn.onclick = function() {
-currentRc = rc;
-const mos = moMap[currentRc] || new Array("МО-1");
-if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
-renderTabs();
-renderMoTabs();
-renderCentrals();
-};
-container.appendChild(btn);
-});
+    const container = document.getElementById('tabsContainer');
+    container.innerHTML = '';
+    rcsList.forEach(function(rc) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-btn' + (rc === currentRc ? ' active' : '');
+        btn.textContent = rc;
+        btn.onclick = function() {
+            currentRc = rc;
+            const mos = moMap[currentRc] || new Array("МО-1");
+            if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
+            renderTabs();
+            renderMoTabs();
+            renderCentrals();
+        };
+        container.appendChild(btn);
+    });
 }
+
 function renderMoTabs() {
-const container = document.getElementById('moTabsContainer');
-container.innerHTML = '';
-if (!moMap[currentRc]) moMap[currentRc] = new Array("МО-1");
-centralsData.forEach(function(c) {
-if (c.rc === currentRc && c.mo && moMap[currentRc].indexOf(c.mo) === -1) {
-moMap[currentRc].push(c.mo);
+    const container = document.getElementById('moTabsContainer');
+    container.innerHTML = '';
+    if (!moMap[currentRc]) moMap[currentRc] = new Array("МО-1");
+
+    centralsData.forEach(function(c) {
+        if (c.rc === currentRc && c.mo && moMap[currentRc].indexOf(c.mo) === -1) {
+            moMap[currentRc].push(c.mo);
+        }
+    });
+
+    const mos = moMap[currentRc];
+    if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
+
+    mos.forEach(function(moName) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mo-btn' + (moName === currentMo ? ' active' : '');
+        btn.textContent = "🏭 " + moName;
+        btn.onclick = function() {
+            currentMo = moName;
+            renderMoTabs();
+            renderCentrals();
+        };
+        container.appendChild(btn);
+    });
 }
-});
-const mos = moMap[currentRc];
-if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
-mos.forEach(function(moName) {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'mo-btn' + (moName === currentMo ? ' active' : '');
-btn.textContent = "🏭 " + moName;
-btn.onclick = function() {
-currentMo = moName;
-renderMoTabs();
-renderCentrals();
-};
-container.appendChild(btn);
-});
-}
+
 function addMachineRoom() {
-if (!moMap[currentRc]) moMap[currentRc] = new Array();
-const nextNum = moMap[currentRc].length + 1;
-const name = prompt("Введите название нового машинного отделения для " + currentRc + ":", "МО-" + nextNum);
-if (!name || !name.trim()) return;
-const cleanName = name.trim();
-if (moMap[currentRc].indexOf(cleanName) === -1) {
-moMap[currentRc].push(cleanName);
+    if (!moMap[currentRc]) moMap[currentRc] = new Array();
+    const nextNum = moMap[currentRc].length + 1;
+    const name = prompt("Введите название нового машинного отделения для " + currentRc + ":", "МО-" + nextNum);
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+    if (moMap[currentRc].indexOf(cleanName) === -1) {
+        moMap[currentRc].push(cleanName);
+    }
+    currentMo = cleanName;
+    saveLocal();
+    renderMoTabs();
+    renderCentrals();
 }
-currentMo = cleanName;
-saveLocal();
-renderMoTabs();
-renderCentrals();
-}
+
 function renderCentrals() {
-const area = document.getElementById('canvasArea');
-const hint = document.getElementById('canvasHint');
-area.innerHTML = '';
-if (viewMode === 'plan') {
-area.classList.remove('grid-mode');
-area.appendChild(hint);
-} else {
-area.classList.add('grid-mode');
+    const area = document.getElementById('canvasArea');
+    const hint = document.getElementById('canvasHint');
+    area.innerHTML = '';
+    if (viewMode === 'plan') {
+        area.classList.remove('grid-mode');
+        area.appendChild(hint);
+    } else {
+        area.classList.add('grid-mode');
+    }
+
+    const list = centralsData.filter(function(c) {
+        return c.rc === currentRc && (c.mo || "МО-1") === currentMo;
+    });
+
+    if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.padding = '30px';
+        empty.style.color = '#64748b';
+        empty.textContent = 'В «' + currentMo + '» (' + currentRc + ') пока нет ЦХМ. Нажмите «+ Добавить ЦХМ».';
+        area.appendChild(empty);
+        return;
+    }
+
+    list.forEach(function(c, idx) {
+        const btn = document.createElement('div');
+        btn.className = 'central-big-btn';
+
+        const defaultX = 30 + (idx % 4) * 235;
+        const defaultY = 30 + Math.floor(idx / 4) * 150;
+        const posX = typeof c.pos_x === 'number' ? c.pos_x : defaultX;
+        const posY = typeof c.pos_y === 'number' ? c.pos_y : defaultY;
+
+        btn.style.left = posX + 'px';
+        btn.style.top = posY + 'px';
+
+        btn.innerHTML =
+            '<div class="number">' + c.number + '</div>' +
+            '<div class="sub">' + (c.sub || 'Нажмите для просмотра') + '</div>' +
+            (viewMode === 'plan' ? '<div class="drag-tag">✥ можно перетащить</div>' : '');
+
+        setupDragAndClick(btn, c);
+        area.appendChild(btn);
+    });
 }
-const list = centralsData.filter(function(c) {
-return c.rc === currentRc && (c.mo || "МО-1") === currentMo;
-});
-if (list.length === 0) {
-const empty = document.createElement('div');
-empty.style.padding = '30px';
-empty.style.color = '#64748b';
-empty.textContent = 'В «' + currentMo + '» (' + currentRc + ') пока нет ЦХМ. Нажмите «+ Добавить ЦХМ».';
-area.appendChild(empty);
-return;
-}
-list.forEach(function(c, idx) {
-const btn = document.createElement('div');
-btn.className = 'central-big-btn';
-const defaultX = 30 + (idx % 4) * 235;
-const defaultY = 30 + Math.floor(idx / 4) * 150;
-const posX = typeof c.pos_x === 'number' ? c.pos_x : defaultX;
-const posY = typeof c.pos_y === 'number' ? c.pos_y : defaultY;
-btn.style.left = posX + 'px';
-btn.style.top = posY + 'px';
-btn.innerHTML =
-'' + c.number + '' +
-'' + (c.sub || 'Нажмите для просмотра') + '' +
-(viewMode === 'plan' ? '✥ можно перетащить' : '');
-setupDragAndClick(btn, c);
-area.appendChild(btn);
-});
-}
+
 function setupDragAndClick(el, centralObj) {
-let isDragging = false;
-let hasMoved = false;
-let startX = 0, startY = 0, origX = 0, origY = 0;
-el.onpointerdown = function(e) {
-if (viewMode !== 'plan') return;
-isDragging = true;
-hasMoved = false;
-startX = e.clientX;
-startY = e.clientY;
-origX = parseInt(el.style.left, 10) || 0;
-origY = parseInt(el.style.top, 10) || 0;
-el.setPointerCapture(e.pointerId);
-};
-el.onpointermove = function(e) {
-if (!isDragging || viewMode !== 'plan') return;
-const dx = e.clientX - startX;
-const dy = e.clientY - startY;
-if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
-if (hasMoved) {
-el.style.left = Math.max(0, origX + dx) + 'px';
-el.style.top = Math.max(0, origY + dy) + 'px';
+    let isDragging = false;
+    let hasMoved = false;
+    let startX = 0, startY = 0, origX = 0, origY = 0;
+
+    el.onpointerdown = function(e) {
+        if (viewMode !== 'plan') return;
+        isDragging = true;
+        hasMoved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = parseInt(el.style.left, 10) || 0;
+        origY = parseInt(el.style.top, 10) || 0;
+        el.setPointerCapture(e.pointerId);
+    };
+
+    el.onpointermove = function(e) {
+        if (!isDragging || viewMode !== 'plan') return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
+        if (hasMoved) {
+            el.style.left = Math.max(0, origX + dx) + 'px';
+            el.style.top = Math.max(0, origY + dy) + 'px';
+        }
+    };
+
+    el.onpointerup = async function(e) {
+        if (viewMode !== 'plan') {
+            openCentralInfo(centralObj.id);
+            return;
+        }
+        if (!isDragging) return;
+        isDragging = false;
+        el.releasePointerCapture(e.pointerId);
+
+        if (!hasMoved) {
+            openCentralInfo(centralObj.id);
+        } else {
+            centralObj.pos_x = parseInt(el.style.left, 10) || 0;
+            centralObj.pos_y = parseInt(el.style.top, 10) || 0;
+            saveLocal();
+            if (useCloud && db) {
+                await db.from('centrals').update({
+                    pos_x: centralObj.pos_x,
+                    pos_y: centralObj.pos_y
+                }).eq('id', centralObj.id);
+            }
+        }
+    };
 }
-};
-el.onpointerup = async function(e) {
-if (viewMode !== 'plan') {
-openCentralInfo(centralObj.id);
-return;
-}
-if (!isDragging) return;
-isDragging = false;
-el.releasePointerCapture(e.pointerId);
-if (!hasMoved) {
-openCentralInfo(centralObj.id);
-} else {
-centralObj.pos_x = parseInt(el.style.left, 10) || 0;
-centralObj.pos_y = parseInt(el.style.top, 10) || 0;
-saveLocal();
-if (useCloud && db) {
-await db.from('centrals').update({
-pos_x: centralObj.pos_x,
-pos_y: centralObj.pos_y
-}).eq('id', centralObj.id);
-}
-}
-};
-}
+
 function openCentralInfo(id) {
-selectedCentral = centralsData.find(function(item) { return item.id === id; });
-if (!selectedCentral) return;
-document.getElementById('mTitle').textContent = selectedCentral.rc + ' • ' + selectedCentral.number;
-document.getElementById('mMoName').textContent = selectedCentral.mo || 'МО-1';
-document.getElementById('mStartDate').textContent = new Date(selectedCentral.start_date).toLocaleDateString('ru-RU');
-document.getElementById('mWorkDuration').textContent = calculateDuration(selectedCentral.start_date);
-document.getElementById('mCompressors').textContent = selectedCentral.compressors;
-renderDocs();
-document.getElementById('infoModal').classList.add('open');
+    selectedCentral = centralsData.find(function(item) { return item.id === id; });
+    if (!selectedCentral) return;
+    document.getElementById('mTitle').textContent = selectedCentral.rc + ' • ' + selectedCentral.number;
+    document.getElementById('mMoName').textContent = selectedCentral.mo || 'МО-1';
+    document.getElementById('mStartDate').textContent = new Date(selectedCentral.start_date).toLocaleDateString('ru-RU');
+    document.getElementById('mWorkDuration').textContent = calculateDuration(selectedCentral.start_date);
+    document.getElementById('mCompressors').textContent = selectedCentral.compressors;
+    renderDocs();
+    document.getElementById('infoModal').classList.add('open');
 }
+
 function renderDocs() {
-const list = document.getElementById('mDocList');
-list.innerHTML = '';
-const docs = selectedCentral.docs || new Array();
-if (docs.length === 0) {
-list.innerHTML = 'Документов осмотра пока нет.';
-return;
+    const list = document.getElementById('mDocList');
+    list.innerHTML = '';
+    const docs = selectedCentral.docs || new Array();
+    if (docs.length === 0) {
+        list.innerHTML = '<li style="color:#64748b; font-size:14px;">Документов осмотра пока нет.</li>';
+        return;
+    }
+    docs.forEach(function(doc, index) {
+        const li = document.createElement('li');
+        li.className = 'doc-item';
+        li.innerHTML = '<div><a href="' + doc.url + '" download="' + doc.name + '" target="_blank">📎 ' + doc.name + '</a><div style="font-size:11px; color:#64748b;">Добавлено: ' + doc.date + '</div></div><button type="button" onclick="deleteDoc(' + index + ')">&times;</button>';
+        list.appendChild(li);
+    });
 }
-docs.forEach(function(doc, index) {
-const li = document.createElement('li');
-li.className = 'doc-item';
-li.innerHTML = '📎 ' + doc.name + 'Добавлено: ' + doc.date + '×';
-list.appendChild(li);
-});
-}
+
 function updateMoSelectInModal(rcVal) {
-const moSelect = document.getElementById('newMo');
-moSelect.innerHTML = '';
-const mos = moMap[rcVal] || new Array("МО-1");
-mos.forEach(function(m) {
-const opt = document.createElement('option');
-opt.value = m;
-opt.textContent = m;
-if (m === currentMo) opt.selected = true;
-moSelect.appendChild(opt);
-});
+    const moSelect = document.getElementById('newMo');
+    moSelect.innerHTML = '';
+    const mos = moMap[rcVal] || new Array("МО-1");
+    mos.forEach(function(m) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        if (m === currentMo) opt.selected = true;
+        moSelect.appendChild(opt);
+    });
 }
+
 document.getElementById('btnOpenAdd').onclick = function() {
-const select = document.getElementById('newRc');
-select.innerHTML = '';
-rcsList.forEach(function(rc) {
-const opt = document.createElement('option');
-opt.value = rc;
-opt.textContent = rc;
-if (rc === currentRc) opt.selected = true;
-select.appendChild(opt);
-});
-updateMoSelectInModal(currentRc);
-document.getElementById('addModal').classList.add('open');
+    const select = document.getElementById('newRc');
+    select.innerHTML = '';
+    rcsList.forEach(function(rc) {
+        const opt = document.createElement('option');
+        opt.value = rc;
+        opt.textContent = rc;
+        if (rc === currentRc) opt.selected = true;
+        select.appendChild(opt);
+    });
+    updateMoSelectInModal(currentRc);
+    document.getElementById('addModal').classList.add('open');
 };
+
 document.getElementById('newRc').onchange = function(e) { updateMoSelectInModal(e.target.value); };
 document.getElementById('btnAddMoTop').onclick = addMachineRoom;
 document.getElementById('btnCloseInfo').onclick = function() { document.getElementById('infoModal').classList.remove('open'); };
@@ -503,4 +541,4 @@ badge.classList.add('cloud');
 loadCloud();
 };
 document.body.appendChild(s);
-}
+}           
