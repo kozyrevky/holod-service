@@ -112,14 +112,10 @@
             <div class="form-group"><label>Дата запуска в эксплуатацию</label><input type="date" id="newDate" required></div>
             <div class="form-group"><label>Компрессоры</label><input type="text" id="newCompressors" placeholder="Например: 4 × Bitzer 6FE-44Y" required></div>
 Сохранить ЦХМ
- 3.  Нажмите зелёную кнопку **Commit changes...** и подтвердите сохранение.
+            ---
 
----
-
-### Шаг 2. Создайте рядом второй файл `app.js`
-1.  Нажмите на значок **`+`** слева вверху над списком файлов (рядом с `Files` / `main`) и выберите **Create new file**.
-2.  В поле имени файла впишите: **`app.js`**
-3.  Вставьте этот код целиком:
+### 2. Исправленный `app.js` (скопируйте целиком)
+Обратите внимание: в вашем прошлом варианте в `app.js` также сломались две мелочи при копировании (вместо полного адреса скрипта Supabase было написано `'jsdelivr.net'`, а при загрузке файлов пропал знак `_`). Здесь всё это уже исправлено:
 
 ```javascript
 const SUPABASE_URL = 'ВАШ_PROJECT_URL';
@@ -403,7 +399,7 @@ document.getElementById('btnOpenAdd').onclick = function() {
 
 document.getElementById('newRc').onchange = function(e) { updateMoSelectInModal(e.target.value); };
 document.getElementById('btnAddMoTop').onclick = addMachineRoom;
-document.getElementById('btnCloseInfo').onclick = function() { document.getElementById('infoModal').classList.remove('open'); };
+        document.getElementById('btnCloseInfo').onclick = function() { document.getElementById('infoModal').classList.remove('open'); };
 document.getElementById('btnCloseAdd').onclick = function() { document.getElementById('addModal').classList.remove('open'); };
 document.getElementById('btnViewPlan').onclick = function() {
 viewMode = 'plan';
@@ -541,4 +537,4 @@ badge.classList.add('cloud');
 loadCloud();
 };
 document.body.appendChild(s);
-}           
+}
