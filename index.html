@@ -3,35 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Учёт холодильных централей</title>
+    <title>Учёт холодильных централей и МО</title>
     <style>
         :root { --primary: #0066cc; --bg: #f0f4f8; --text: #1e293b; --muted: #64748b; --border: #cbd5e1; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: var(--bg); color: var(--text); padding: 20px; }
-        .container { max-width: 1100px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-        h1 { font-size: 24px; }
+        .container { max-width: 1300px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+        h1 { font-size: 22px; }
         .badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #e2e8f0; color: #475569; margin-left: 8px; }
         .badge.cloud { background: #dcfce7; color: #166534; }
-        .btn-add { background: #10b981; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
-        .tab-btn { background: #fff; border: 1px solid var(--border); padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; color: var(--muted); white-space: nowrap; }
+        .header-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-green { background: #10b981; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-blue { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-outline.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid var(--border); padding-bottom: 14px; }
+        .tab-btn { background: #fff; border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
         .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .centrals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-        .central-big-btn { background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 35px 20px; text-align: center; cursor: pointer; min-height: 150px; display: flex; flex-direction: column; justify-content: center; }
-        .central-big-btn:hover { background: #eff6ff; }
-        .central-big-btn .number { font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
-        .central-big-btn .sub { font-size: 14px; color: var(--muted); }
+        .mo-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; background: #fff; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); }
+        .mo-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .mo-btn { background: #f1f5f9; border: 1px solid transparent; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text); }
+        .mo-btn.active { background: #dbeafe; border-color: var(--primary); color: var(--primary); }
+        .view-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .canvas-area { position: relative; width: 100%; height: 620px; background-color: #ffffff; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px; border: 2px solid var(--border); border-radius: 14px; overflow: auto; }
+        .canvas-hint { position: absolute; bottom: 10px; right: 14px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.9); padding: 4px 10px; border-radius: 6px; pointer-events: none; }
+        .canvas-area.grid-mode { height: auto; min-height: 300px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .canvas-area.grid-mode .central-big-btn { position: static !important; width: 100%; }
+        .central-big-btn { position: absolute; width: 210px; min-height: 125px; background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 20px 14px; text-align: center; cursor: grab; box-shadow: 0 4px 10px rgba(0,0,0,0.08); user-select: none; touch-action: none; display: flex; flex-direction: column; justify-content: center; }
+        .central-big-btn:hover { background: #eff6ff; box-shadow: 0 8px 16px rgba(0,102,204,0.18); }
+        .central-big-btn:active { cursor: grabbing; z-index: 50; }
+        .central-big-btn .number { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+        .central-big-btn .sub { font-size: 13px; color: var(--muted); }
+        .central-big-btn .drag-tag { font-size: 10px; color: #94a3b8; margin-top: 8px; }
         .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); justify-content: center; align-items: center; padding: 15px; z-index: 1000; }
         .modal-overlay.open { display: flex; }
         .modal { background: #fff; border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 25px; position: relative; }
         .modal-close { position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; }
-        .modal h2 { font-size: 22px; color: var(--primary); margin-bottom: 20px; padding-right: 40px; }
-        .info-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-        .info-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
-        .info-value { font-size: 17px; font-weight: 600; }
-        .docs-section { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px; }
-        .file-upload-box { border: 2px dashed var(--border); border-radius: 10px; padding: 15px; text-align: center; margin-bottom: 15px; background: #f8fafc; }
+        .modal h2 { font-size: 20px; color: var(--primary); margin-bottom: 18px; padding-right: 40px; }
+        .info-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+        .info-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+        .info-value { font-size: 16px; font-weight: 600; }
+        .docs-section { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 15px; }
+        .file-upload-box { border: 2px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 14px; background: #f8fafc; }
         .file-upload-box input { display: none; }
         .upload-label { display: inline-block; background: var(--primary); color: #fff; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
         .doc-list { list-style: none; }
@@ -41,6 +55,7 @@
         .form-group { margin-bottom: 14px; }
         .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
         .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; }
+        .btn-danger { background: #fee2e2; color: #dc2626; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 12px; }
     </style>
 </head>
 <body>
@@ -48,16 +63,29 @@
 <div class="container">
     <header>
         <h1>❄️ Холодильные централи <span id="modeBadge" class="badge">Локальный режим</span></h1>
-        <button type="button" class="btn-add" id="btnOpenAdd">+ Добавить централь</button>
+        <div class="header-btns">
+            <button type="button" class="btn-blue" id="btnAddMoTop">+ Машинное отделение</button>
+            <button type="button" class="btn-green" id="btnOpenAdd">+ Добавить ЦХМ</button>
+        </div>
     </header>
     <div class="tabs" id="tabsContainer"></div>
-    <div class="centrals-grid" id="centralsGrid"></div>
+    <div class="mo-bar">
+        <div class="mo-tabs" id="moTabsContainer"></div>
+        <div class="view-controls">
+            <button type="button" class="btn-outline active" id="btnViewPlan">📐 Схема МО (перетаскивание)</button>
+            <button type="button" class="btn-outline" id="btnViewGrid">▦ Сеткой</button>
+        </div>
+    </div>
+    <div class="canvas-area" id="canvasArea">
+        <div class="canvas-hint" id="canvasHint">Перетаскивайте кнопки ЦХМ в нужную часть окна • Нажмите на кнопку для просмотра карточки</div>
+    </div>
 </div>
 
 <div class="modal-overlay" id="infoModal">
     <div class="modal">
         <button type="button" class="modal-close" id="btnCloseInfo">&times;</button>
         <h2 id="mTitle">Централь</h2>
+        <div class="info-block"><div class="info-label">Машинное отделение</div><div class="info-value" id="mMoName">—</div></div>
         <div class="info-block"><div class="info-label">Дата запуска в эксплуатацию</div><div class="info-value" id="mStartDate">—</div></div>
         <div class="info-block"><div class="info-label">Срок работы (наработка)</div><div class="info-value" id="mWorkDuration">—</div></div>
         <div class="info-block"><div class="info-label">Установленные компрессоры</div><div class="info-value" id="mCompressors">—</div></div>
@@ -69,103 +97,226 @@
             </div>
             <ul class="doc-list" id="mDocList"></ul>
         </div>
+        <button type="button" class="btn-danger" id="btnDeleteCentral">Удалить эту ЦХМ</button>
     </div>
 </div>
 
 <div class="modal-overlay" id="addModal">
     <div class="modal">
         <button type="button" class="modal-close" id="btnCloseAdd">&times;</button>
-        <h2>Новая централь</h2>
+        <h2>Новая холодильная централь (ЦХМ)</h2>
         <form id="addForm">
             <div class="form-group"><label>Распределительный центр (РЦ)</label><select id="newRc" required></select></div>
-            <div class="form-group"><label>Номер / Название централи</label><input type="text" id="newNumber" placeholder="Например: Централь №1" required></div>
+            <div class="form-group"><label>Машинное отделение (МО)</label><select id="newMo" required></select></div>
+            <div class="form-group"><label>Номер / Название ЦХМ</label><input type="text" id="newNumber" placeholder="Например: ЦХМ №1" required></div>
             <div class="form-group"><label>Назначение (кратко)</label><input type="text" id="newSub" placeholder="Например: Низкотемпературная"></div>
             <div class="form-group"><label>Дата запуска в эксплуатацию</label><input type="date" id="newDate" required></div>
-            <div class="form-group"><label>Компрессоры</label><input type="text" id="newCompressors" placeholder="Например: 4 × Bitzer 6FE-44Y" required></div>
-            <button type="submit" class="btn-add" style="width:100%;">Сохранить</button>
-        </form>
-    </div>
-</div>
+Компрессоры
+Сохранить ЦХМ
 
-<script>
-    const SUPABASE_URL = 'ВАШ_PROJECT_URL';
-    const SUPABASE_KEY = 'ВАШ_ANON_PUBLIC_KEY';
 
-    const rcsList = new Array("РЦ-1 (Север)", "РЦ-2 (Юг)", "РЦ-3 (Запад)");
-    let currentRc = rcsList.at(0);
-    let selectedCentral = null;
-    let db = null;
-    let useCloud = false;
-
-    let centralsData = new Array({
-        id: 1,
-        rc: "РЦ-1 (Север)",
-        number: "Централь №1",
-        sub: "Низкотемпературная",
-        start_date: "2021-05-15",
-        compressors: "4 × Bitzer 6FE-44Y-40P",
-        docs: new Array()
-    });
-
-    function saveLocal() {
-        try { localStorage.setItem('fridge_v8', JSON.stringify(centralsData)); } catch (e) {}
-    }
-
-    function loadLocal() {
-        try {
-            const saved = localStorage.getItem('fridge_v8');
-            if (saved) centralsData = JSON.parse(saved);
-        } catch (e) {}
-    }
-
-    function calculateDuration(dateString) {
-        const start = new Date(dateString);
-        const now = new Date();
-        if (isNaN(start.getTime())) return "Не указана";
-        let years = now.getFullYear() - start.getFullYear();
-        let months = now.getMonth() - start.getMonth();
-        if (now.getDate() < start.getDate()) months--;
-        if (months < 0) { years--; months += 12; }
-        let res = new Array();
-        if (years > 0) res.push(years + " г.");
-        if (months > 0) res.push(months + " мес.");
-        return res.length > 0 ? res.join(" ") : "Менее месяца";
-    }
-
-    function renderTabs() {
-        const container = document.getElementById('tabsContainer');
-        container.innerHTML = '';
-        rcsList.forEach(function(rc) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'tab-btn' + (rc === currentRc ? ' active' : '');
-            btn.textContent = rc;
-            btn.onclick = function() { currentRc = rc; renderTabs(); renderCentrals(); };
-            container.appendChild(btn);
-        });
-    }
-
-    function renderCentrals() {
-        const grid = document.getElementById('centralsGrid');
-        grid.innerHTML = '';
-        const list = centralsData.filter(function(c) { return c.rc === currentRc; });
-        if (list.length === 0) {
-            grid.innerHTML = '<p style="color:#64748b;">В этом РЦ пока нет централей. Нажмите «+ Добавить централь».</p>';
-            return;
-        }
-        list.forEach(function(c) {
-            const btn = document.createElement('div');
-            btn.className = 'central-big-btn';
-            btn.onclick = function() { openCentralInfo(c.id); };
-            btn.innerHTML = '<div class="number">' + c.number + '</div><div class="sub">' + (c.sub || 'Нажмите для просмотра') + '</div>';
-            grid.appendChild(btn);
-        });
-    }
-
-    function openCentralInfo(id) {
-        selectedCentral = centralsData.find(function(item) { return item.id === id; });
-        if (!selectedCentral) return;
-        document.getElementById('mTitle').textContent = selectedCentral.rc + ' — ' + selectedCentral.number;
+const SUPABASE_URL = 'ВАШ_PROJECT_URL';
+const SUPABASE_KEY = 'ВАШ_ANON_PUBLIC_KEY';
+const rcsList = new Array(
+"РЦ-1", "РЦ-2", "РЦ-3", "РЦ-4", "РЦ-5", "РЦ-6", "РЦ-7",
+"РЦ-8", "РЦ-9", "РЦ-10", "РЦ-11", "РЦ-12", "РЦ-13", "РЦ-14"
+);
+let currentRc = rcsList.at(0);
+let currentMo = "МО-1";
+let viewMode = "plan";
+let selectedCentral = null;
+let db = null;
+let useCloud = false;
+let moMap = {};
+rcsList.forEach(function(rc) {
+moMap[rc] = new Array("МО-1", "МО-2", "МО-3", "МО-4", "МО-5");
+});
+let centralsData = new Array({
+id: 1,
+rc: "РЦ-1",
+mo: "МО-1",
+number: "ЦХМ №1",
+sub: "Низкотемпературная",
+start_date: "2021-05-15",
+compressors: "4 × Bitzer 6FE-44Y-40P",
+pos_x: 40,
+pos_y: 40,
+docs: new Array()
+});
+function saveLocal() {
+try {
+localStorage.setItem('fridge_mo_data_v2', JSON.stringify(centralsData));
+localStorage.setItem('fridge_mo_map_v2', JSON.stringify(moMap));
+} catch (e) {}
+}
+function loadLocal() {
+try {
+const savedData = localStorage.getItem('fridge_mo_data_v2');
+const savedMap = localStorage.getItem('fridge_mo_map_v2');
+if (savedData) centralsData = JSON.parse(savedData);
+if (savedMap) moMap = JSON.parse(savedMap);
+} catch (e) {}
+}
+function calculateDuration(dateString) {
+const start = new Date(dateString);
+const now = new Date();
+if (isNaN(start.getTime())) return "Не указана";
+let years = now.getFullYear() - start.getFullYear();
+let months = now.getMonth() - start.getMonth();
+if (now.getDate() < start.getDate()) months--;
+if (months < 0) { years--; months += 12; }
+let res = new Array();
+if (years > 0) res.push(years + " г.");
+if (months > 0) res.push(months + " мес.");
+return res.length > 0 ? res.join(" ") : "Менее месяца";
+}
+function renderTabs() {
+const container = document.getElementById('tabsContainer');
+container.innerHTML = '';
+rcsList.forEach(function(rc) {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'tab-btn' + (rc === currentRc ? ' active' : '');
+btn.textContent = rc;
+btn.onclick = function() {
+currentRc = rc;
+const mos = moMap[currentRc] || new Array("МО-1");
+if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
+renderTabs();
+renderMoTabs();
+renderCentrals();
+};
+container.appendChild(btn);
+});
+}
+function renderMoTabs() {
+const container = document.getElementById('moTabsContainer');
+container.innerHTML = '';
+if (!moMap[currentRc]) moMap[currentRc] = new Array("МО-1");
+centralsData.forEach(function(c) {
+if (c.rc === currentRc && c.mo && moMap[currentRc].indexOf(c.mo) === -1) {
+moMap[currentRc].push(c.mo);
+}
+});
+const mos = moMap[currentRc];
+if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
+mos.forEach(function(moName) {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'mo-btn' + (moName === currentMo ? ' active' : '');
+btn.textContent = "🏭 " + moName;
+btn.onclick = function() {
+currentMo = moName;
+renderMoTabs();
+renderCentrals();
+};
+container.appendChild(btn);
+});
+}
+function addMachineRoom() {
+if (!moMap[currentRc]) moMap[currentRc] = new Array();
+const nextNum = moMap[currentRc].length + 1;
+const name = prompt("Введите название нового машинного отделения для " + currentRc + ":", "МО-" + nextNum);
+if (!name || !name.trim()) return;
+const cleanName = name.trim();
+if (moMap[currentRc].indexOf(cleanName) === -1) {
+moMap[currentRc].push(cleanName);
+}
+currentMo = cleanName;
+saveLocal();
+renderMoTabs();
+renderCentrals();
+}
+function renderCentrals() {
+const area = document.getElementById('canvasArea');
+const hint = document.getElementById('canvasHint');
+area.innerHTML = '';
+if (viewMode === 'plan') {
+area.classList.remove('grid-mode');
+area.appendChild(hint);
+} else {
+area.classList.add('grid-mode');
+}
+const list = centralsData.filter(function(c) {
+return c.rc === currentRc && (c.mo || "МО-1") === currentMo;
+});
+if (list.length === 0) {
+const empty = document.createElement('div');
+empty.style.padding = '30px';
+empty.style.color = '#64748b';
+empty.textContent = 'В «' + currentMo + '» (' + currentRc + ') пока нет ЦХМ. Нажмите «+ Добавить ЦХМ».';
+area.appendChild(empty);
+return;
+}
+list.forEach(function(c, idx) {
+const btn = document.createElement('div');
+btn.className = 'central-big-btn';
+const defaultX = 30 + (idx % 4) * 235;
+const defaultY = 30 + Math.floor(idx / 4) * 150;
+const posX = typeof c.pos_x === 'number' ? c.pos_x : defaultX;
+const posY = typeof c.pos_y === 'number' ? c.pos_y : defaultY;
+btn.style.left = posX + 'px';
+btn.style.top = posY + 'px';
+btn.innerHTML =
+'' + c.number + '' +
+'' + (c.sub || 'Нажмите для просмотра') + '' +
+(viewMode === 'plan' ? '✥ можно перетащить' : '');
+setupDragAndClick(btn, c);
+area.appendChild(btn);
+});
+}
+function setupDragAndClick(el, centralObj) {
+let isDragging = false;
+let hasMoved = false;
+let startX = 0, startY = 0, origX = 0, origY = 0;
+el.onpointerdown = function(e) {
+if (viewMode !== 'plan') return;
+isDragging = true;
+hasMoved = false;
+startX = e.clientX;
+startY = e.clientY;
+origX = parseInt(el.style.left, 10) || 0;
+origY = parseInt(el.style.top, 10) || 0;
+el.setPointerCapture(e.pointerId);
+};
+el.onpointermove = function(e) {
+if (!isDragging || viewMode !== 'plan') return;
+const dx = e.clientX - startX;
+const dy = e.clientY - startY;
+if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
+if (hasMoved) {
+el.style.left = Math.max(0, origX + dx) + 'px';
+el.style.top = Math.max(0, origY + dy) + 'px';
+}
+};
+el.onpointerup = async function(e) {
+if (viewMode !== 'plan') {
+openCentralInfo(centralObj.id);
+return;
+}
+if (!isDragging) return;
+isDragging = false;
+el.releasePointerCapture(e.pointerId);
+if (!hasMoved) {
+openCentralInfo(centralObj.id);
+} else {
+centralObj.pos_x = parseInt(el.style.left, 10) || 0;
+centralObj.pos_y = parseInt(el.style.top, 10) || 0;
+saveLocal();
+if (useCloud && db) {
+await db.from('centrals').update({
+pos_x: centralObj.pos_x,
+pos_y: centralObj.pos_y
+}).eq('id', centralObj.id);
+}
+}
+};
+}
+function openCentralInfo(id) {
+selectedCentral = centralsData.find(function(item) { return item.id === id; });
+if (!selectedCentral) return;
+document.getElementById('mTitle').textContent = selectedCentral.rc + ' • ' + selectedCentral.number;
+document.getElementById('mMoName').textContent = selectedCentral.mo || 'МО-1';
 document.getElementById('mStartDate').textContent = new Date(selectedCentral.start_date).toLocaleDateString('ru-RU');
 document.getElementById('mWorkDuration').textContent = calculateDuration(selectedCentral.start_date);
 document.getElementById('mCompressors').textContent = selectedCentral.compressors;
@@ -187,6 +338,18 @@ li.innerHTML = '📎 ' + doc.name + 'Добавлено: ' + doc.date + '×';
 list.appendChild(li);
 });
 }
+function updateMoSelectInModal(rcVal) {
+const moSelect = document.getElementById('newMo');
+moSelect.innerHTML = '';
+const mos = moMap[rcVal] || new Array("МО-1");
+mos.forEach(function(m) {
+const opt = document.createElement('option');
+opt.value = m;
+opt.textContent = m;
+if (m === currentMo) opt.selected = true;
+moSelect.appendChild(opt);
+});
+}
 document.getElementById('btnOpenAdd').onclick = function() {
 const select = document.getElementById('newRc');
 select.innerHTML = '';
@@ -197,38 +360,76 @@ opt.textContent = rc;
 if (rc === currentRc) opt.selected = true;
 select.appendChild(opt);
 });
+updateMoSelectInModal(currentRc);
 document.getElementById('addModal').classList.add('open');
 };
+document.getElementById('newRc').onchange = function(e) { updateMoSelectInModal(e.target.value); };
+document.getElementById('btnAddMoTop').onclick = addMachineRoom;
 document.getElementById('btnCloseInfo').onclick = function() { document.getElementById('infoModal').classList.remove('open'); };
 document.getElementById('btnCloseAdd').onclick = function() { document.getElementById('addModal').classList.remove('open'); };
+document.getElementById('btnViewPlan').onclick = function() {
+viewMode = 'plan';
+document.getElementById('btnViewPlan').classList.add('active');
+document.getElementById('btnViewGrid').classList.remove('active');
+renderCentrals();
+};
+document.getElementById('btnViewGrid').onclick = function() {
+viewMode = 'grid';
+document.getElementById('btnViewGrid').classList.add('active');
+document.getElementById('btnViewPlan').classList.remove('active');
+renderCentrals();
+};
 document.getElementById('addForm').onsubmit = async function(event) {
 event.preventDefault();
+const targetRc = document.getElementById('newRc').value;
+const targetMo = document.getElementById('newMo').value;
+const existingCount = centralsData.filter(function(c) { return c.rc === targetRc && c.mo === targetMo; }).length;
 const newRow = {
 id: Date.now(),
-rc: document.getElementById('newRc').value,
+rc: targetRc,
+mo: targetMo,
 number: document.getElementById('newNumber').value,
 sub: document.getElementById('newSub').value,
 start_date: document.getElementById('newDate').value,
 compressors: document.getElementById('newCompressors').value,
+pos_x: 30 + (existingCount % 4) * 235,
+pos_y: 30 + Math.floor(existingCount / 4) * 150,
 docs: new Array()
 };
 if (useCloud && db) {
 const res = await db.from('centrals').insert(new Array({
-rc: newRow.rc, number: newRow.number, sub: newRow.sub,
-start_date: newRow.start_date, compressors: newRow.compressors, docs: new Array()
+rc: newRow.rc, mo: newRow.mo, number: newRow.number, sub: newRow.sub,
+start_date: newRow.start_date, compressors: newRow.compressors,
+pos_x: newRow.pos_x, pos_y: newRow.pos_y, docs: new Array()
 }));
 if (res.error) { alert('Ошибка базы: ' + res.error.message); return; }
-currentRc = newRow.rc;
+currentRc = targetRc;
+currentMo = targetMo;
 await loadCloud();
 } else {
 centralsData.push(newRow);
 saveLocal();
-currentRc = newRow.rc;
+currentRc = targetRc;
+currentMo = targetMo;
 renderTabs();
+renderMoTabs();
 renderCentrals();
 }
 document.getElementById('addModal').classList.remove('open');
 event.target.reset();
+};
+document.getElementById('btnDeleteCentral').onclick = async function() {
+if (!selectedCentral) return;
+if (!confirm('Удалить ' + selectedCentral.number + '?')) return;
+if (useCloud && db) {
+await db.from('centrals').delete().eq('id', selectedCentral.id);
+await loadCloud();
+} else {
+centralsData = centralsData.filter(function(c) { return c.id !== selectedCentral.id; });
+saveLocal();
+renderCentrals();
+}
+document.getElementById('infoModal').classList.remove('open');
 };
 document.getElementById('fileInput').onchange = async function(event) {
 const files = event.target.files;
@@ -283,10 +484,12 @@ async function loadCloud() {
 const res = await db.from('centrals').select('*').order('id', { ascending: true });
 if (!res.error && res.data) centralsData = res.data;
 renderTabs();
+renderMoTabs();
 renderCentrals();
 }
 loadLocal();
 renderTabs();
+renderMoTabs();
 renderCentrals();
 if (SUPABASE_URL.indexOf('http') === 0 && SUPABASE_KEY.length > 20) {
 const s = document.createElement('script');
@@ -300,7 +503,4 @@ badge.classList.add('cloud');
 loadCloud();
 };
 document.body.appendChild(s);
-}   
-</script>
-</body>
-</html>
+}
