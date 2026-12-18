@@ -1,490 +1,255 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Учёт холодильных централей и МО</title>
-    <style>
-        :root { --primary: #0066cc; --bg: #f0f4f8; --text: #1e293b; --muted: #64748b; --border: #cbd5e1; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 20px; }
-        .container { max-width: 1300px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
-        h1 { font-size: 22px; }
-        .badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #e2e8f0; color: #475569; margin-left: 8px; }
-        .badge.cloud { background: #dcfce7; color: #166534; }
-        .header-btns { display: flex; gap: 10px; flex-wrap: wrap; }
-        .btn-green { background: #10b981; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-        .btn-blue { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-        .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .btn-outline.active { background: #1e293b; color: #fff; border-color: #1e293b; }
-        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid var(--border); padding-bottom: 14px; }
-        .tab-btn { background: #fff; border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
-        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .mo-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; background: #fff; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); }
-        .mo-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .mo-btn { background: #f1f5f9; border: 1px solid transparent; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text); }
-        .mo-btn.active { background: #dbeafe; border-color: var(--primary); color: var(--primary); }
-        .view-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .canvas-area { position: relative; width: 100%; height: 620px; background-color: #ffffff; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px; border: 2px solid var(--border); border-radius: 14px; overflow: auto; }
-        .canvas-hint { position: absolute; bottom: 10px; right: 14px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.9); padding: 4px 10px; border-radius: 6px; pointer-events: none; }
-        .canvas-area.grid-mode { height: auto; min-height: 300px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-        .canvas-area.grid-mode .central-big-btn { position: static !important; width: 100%; }
-        .central-big-btn { position: absolute; width: 210px; min-height: 125px; background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 20px 14px; text-align: center; cursor: grab; box-shadow: 0 4px 10px rgba(0,0,0,0.08); user-select: none; touch-action: none; display: flex; flex-direction: column; justify-content: center; }
-        .central-big-btn:hover { background: #eff6ff; box-shadow: 0 8px 16px rgba(0,102,204,0.18); }
-        .central-big-btn .number { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
-        .central-big-btn .sub { font-size: 13px; color: var(--muted); }
-        .central-big-btn .drag-tag { font-size: 10px; color: #94a3b8; margin-top: 8px; }
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); justify-content: center; align-items: center; padding: 15px; z-index: 1000; }
-        .modal-overlay.open { display: flex; }
-        .modal { background: #fff; border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 25px; position: relative; }
-        .modal-close { position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; }
-        .modal h2 { font-size: 20px; color: var(--primary); margin-bottom: 18px; padding-right: 40px; }
-        .info-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
-        .info-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
-        .info-value { font-size: 16px; font-weight: 600; }
-        .docs-section { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 15px; }
-        .file-upload-box { border: 2px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 14px; background: #f8fafc; }
-        .file-upload-box input { display: none; }
-        .upload-label { display: inline-block; background: var(--primary); color: #fff; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-        .doc-list { list-style: none; }
-        .doc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
-        .doc-item a { color: var(--primary); text-decoration: none; font-weight: 500; word-break: break-all; }
-        .doc-item button { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 18px; margin-left: 10px; }
-        .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
-        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; }
-        .btn-danger { background: #fee2e2; color: #dc2626; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 12px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Холодильные централи и МО</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#f0f4f8;color:#1e293b;padding:18px}
+.wrap{max-width:1300px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px}
+h1{font-size:21px}
+.badge{font-size:12px;padding:3px 10px;border-radius:12px;background:#e2e8f0;color:#475569;margin-left:6px}
+.badge.cloud{background:#dcfce7;color:#166534}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;border:none;border-radius:8px;font-weight:600}
+.b-green{background:#10b981;color:#fff;padding:10px 15px;font-size:14px}
+.b-blue{background:#0066cc;color:#fff;padding:10px 15px;font-size:14px}
+.b-out{background:#fff;color:#1e293b;border:1px solid #cbd5e1;padding:7px 12px;font-size:13px}
+.b-out.act{background:#1e293b;color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px;padding-bottom:12px;border-bottom:2px solid #cbd5e1}
+.tab{background:#fff;border:1px solid #cbd5e1;padding:8px 14px;font-size:14px;color:#64748b}
+.tab.act{background:#0066cc;color:#fff;border-color:#0066cc}
+.mobar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#fff;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:12px}
+.motabs{display:flex;flex-wrap:wrap;gap:7px}
+.mobtn{background:#f1f5f9;padding:7px 13px;font-size:14px;color:#1e293b}
+.mobtn.act{background:#dbeafe;border:1px solid #0066cc;color:#0066cc}
+.field{position:relative;width:100%;height:600px;background:#fff;background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:24px 24px;border:2px solid #cbd5e1;border-radius:14px;overflow:auto}
+.field.grid{height:auto;min-height:260px;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.field.grid .cxm{position:static!important;width:100%}
+.cxm{position:absolute;width:205px;min-height:115px;background:#fff;border:2px solid #0066cc;border-radius:14px;padding:16px 12px;text-align:center;cursor:grab;box-shadow:0 4px 10px rgba(0,0,0,.08);user-select:none;touch-action:none;display:flex;flex-direction:column;justify-content:center}
+.cxm:hover{background:#eff6ff}
+.cxm b{font-size:21px;color:#0066cc;display:block;margin-bottom:5px}
+.cxm span{font-size:13px;color:#64748b}
+.cxm small{font-size:10px;color:#94a3b8;margin-top:6px}
+.ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);justify-content:center;align-items:center;padding:15px;z-index:99}
+.ov.open{display:flex}
+.mod{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;position:relative}
+.cls{position:absolute;top:16px;right:16px;background:#f1f5f9;width:32px;height:32px;border-radius:50%;font-size:20px}
+.mod h2{font-size:20px;color:#0066cc;margin-bottom:15px;padding-right:35px}
+.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:11px;margin-bottom:10px}
+.box div:first-child{font-size:11px;color:#64748b;text-transform:uppercase;margin-bottom:3px}
+.box div:last-child{font-size:16px;font-weight:600}
+.up{border:2px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;margin:12px 0;background:#f8fafc}
+.up input{display:none}
+.up label{display:inline-block;background:#0066cc;color:#fff;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px}
+.docs{list-style:none}
+.docs li{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#f1f5f9;border-radius:8px;margin-bottom:7px;font-size:14px}
+.docs a{color:#0066cc;text-decoration:none;font-weight:500;word-break:break-all}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fg input,.fg select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.del{background:#fee2e2;color:#dc2626;padding:8px 14px;font-size:13px;margin-top:10px}
+</style>
 </head>
 <body>
-<div class="container">
-    <header>
-        <h1>❄️ Холодильные централи <span id="modeBadge" class="badge">Локальный режим</span></h1>
-        <div class="header-btns">
-            <button type="button" class="btn-blue" id="btnAddMoTop">+ Машинное отделение</button>
-            <button type="button" class="btn-green" id="btnOpenAdd">+ Добавить ЦХМ</button>
-        </div>
-    </header>
-    <div class="tabs" id="tabsContainer"></div>
-    <div class="mo-bar">
-        <div class="mo-tabs" id="moTabsContainer"></div>
-        <div class="view-controls">
-            <button type="button" class="btn-outline active" id="btnViewPlan">📐 Схема МО (перетаскивание)</button>
-            <button type="button" class="btn-outline" id="btnViewGrid">▦ Сеткой</button>
-        </div>
-    </div>
-    <div class="canvas-area" id="canvasArea">
-        <div class="canvas-hint" id="canvasHint">Перетаскивайте кнопки ЦХМ в нужную часть окна • Нажмите на кнопку для просмотра карточки</div>
-    </div>
+<div class="wrap">
+<header>
+<h1>❄️ Холодильные централи <span id="badge" class="badge">Локальный режим</span></h1>
+<div class="btns">
+<button type="button" class="b-blue" id="bAddMo">+ МО</button>
+<button type="button" class="b-green" id="bAddCxm">+ Добавить ЦХМ</button>
 </div>
-<div class="modal-overlay" id="infoModal">
-    <div class="modal">
-        <button type="button" class="modal-close" id="btnCloseInfo">&times;</button>
-        <h2 id="mTitle">Централь</h2>
-        <div class="info-block"><div class="info-label">Машинное отделение</div><div class="info-value" id="mMoName">—</div></div>
-        <div class="info-block"><div class="info-label">Дата запуска в эксплуатацию</div><div class="info-value" id="mStartDate">—</div></div>
-        <div class="info-block"><div class="info-label">Срок работы (наработка)</div><div class="info-value" id="mWorkDuration">—</div></div>
-        <div class="info-block"><div class="info-label">Установленные компрессоры</div><div class="info-value" id="mCompressors">—</div></div>
-        <div class="docs-section">
-            <h3 style="margin-bottom:10px;">📄 Документы и акты осмотра</h3>
-            <div class="file-upload-box">
-                <label for="fileInput" class="upload-label" id="uploadBtnText">+ Прикрепить файл / фото осмотра</label>
-                <input type="file" id="fileInput" multiple>
-            </div>
-            <ul class="doc-list" id="mDocList"></ul>
-        </div>
-        <button type="button" class="btn-danger" id="btnDeleteCentral">Удалить эту ЦХМ</button>
-    </div>
+</header>
+<div class="tabs" id="rcTabs"></div>
+<div class="mobar">
+<div class="motabs" id="moTabs"></div>
+<div class="btns">
+<button type="button" class="b-out act" id="bPlan">📐 Схема МО</button>
+<button type="button" class="b-out" id="bGrid">▦ Сеткой</button>
 </div>
-<div class="modal-overlay" id="addModal">
-    <div class="modal">
-        <button type="button" class="modal-close" id="btnCloseAdd">&times;</button>
-        <h2>Новая холодильная централь (ЦХМ)</h2>
-        <form id="addForm">
-            <div class="form-group"><label>Распределительный центр (РЦ)</label><select id="newRc" required></select></div>
-            <div class="form-group"><label>Машинное отделение (МО)</label><select id="newMo" required></select></div>
-            <div class="form-group"><label>Номер / Название ЦХМ</label><input type="text" id="newNumber" placeholder="Например: ЦХМ №1" required></div>
-            <div class="form-group"><label>Назначение (кратко)</label><input type="text" id="newSub" placeholder="Например: Низкотемпературная"></div>
-            <div class="form-group"><label>Дата запуска в эксплуатацию</label><input type="date" id="newDate" required></div>
-            <div class="form-group"><label>Компрессоры</label><input type="text" id="newCompressors" placeholder="Например: 4 × Bitzer 6FE-44Y" required></div>
-```html
+</div>
+<div class="field" id="field"></div>
+</div>
+
+<div class="ov" id="mInfo">
+<div class="mod">
+<button type="button" class="cls" id="cInfo">&times;</button>
+<h2 id="iTitle">ЦХМ</h2>
+<div class="box"><div>Машинное отделение</div><div id="iMo">—</div></div>
+<div class="box"><div>Дата запуска</div><div id="iDate">—</div></div>
+<div class="box"><div>Срок работы</div><div id="iWork">—</div></div>
+<div class="box"><div>Компрессоры</div><div id="iComp">—</div></div>
+<h3 style="margin-top:14px;font-size:16px">📄 Документы осмотра</h3>
+<div class="up"><label for="fIn" id="upTxt">+ Прикрепить файл / фото</label><input type="file" id="fIn" multiple></div>
+<ul class="docs" id="dList"></ul>
+<button type="button" class="del" id="bDel">Удалить ЦХМ</button>
+</div>
+</div>
+
+<div class="ov" id="mAdd">
+<div class="mod">
+<button type="button" class="cls" id="cAdd">&times;</button>
+<h2>Новая ЦХМ</h2>
+<form id="fAdd">
+<div class="fg"><label>РЦ</label><select id="nRc" required></select></div>
+<div class="fg"><label>Машинное отделение</label><select id="nMo" required></select></div>
+<div class="fg"><label>Номер / Название ЦХМ</label><input type="text" id="nNum" placeholder="ЦХМ №1" required></div>
+<div class="fg"><label>Назначение</label><input type="text" id="nSub" placeholder="Низкотемпературная"></div>
+<div class="fg"><label>Дата запуска</label><input type="date" id="nDate" required></div>
+<div class="fg"><label>Компрессоры</label><input type="text" id="nComp" placeholder="4 × Bitzer 6FE-44Y" required></div>
+<button type="submit" class="b-green" style="width:100%">Сохранить</button>
+</form>
+</div>
+</div>
+
 <script>
-    const SUPABASE_URL = 'ВАШ_PROJECT_URL';
-    const SUPABASE_KEY = 'ВАШ_ANON_PUBLIC_KEY';
+const SB_URL = 'ВАШ_PROJECT_URL';
+const SB_KEY = 'ВАШ_ANON_PUBLIC_KEY';
+const rcs = new Array("РЦ-1","РЦ-2","РЦ-3","РЦ-4","РЦ-5","РЦ-6","РЦ-7","РЦ-8","РЦ-9","РЦ-10","РЦ-11","РЦ-12","РЦ-13","РЦ-14");
+let curRc = rcs[0], curMo = "МО-1", mode = "plan", sel = null, db = null, cloud = false;
+let moMap = {};
+rcs.forEach(r => moMap[r] = new Array("МО-1","МО-2","МО-3","МО-4","МО-5"));
+let list = new Array({id:1,rc:"РЦ-1",mo:"МО-1",number:"ЦХМ №1",sub:"Низкотемпературная",start_date:"2021-05-15",compressors:"4 × Bitzer 6FE-44Y",pos_x:30,pos_y:30,docs:new Array()});
 
-    const rcsList = new Array(
-        "РЦ-1", "РЦ-2", "РЦ-3", "РЦ-4", "РЦ-5", "РЦ-6", "РЦ-7",
-        "РЦ-8", "РЦ-9", "РЦ-10", "РЦ-11", "РЦ-12", "РЦ-13", "РЦ-14"
-    );
+function save(){try{localStorage.setItem('fc_d',JSON.stringify(list));localStorage.setItem('fc_m',JSON.stringify(moMap))}catch(e){}}
+function load(){try{let d=localStorage.getItem('fc_d'),m=localStorage.getItem('fc_m');if(d)list=JSON.parse(d);if(m)moMap=JSON.parse(m)}catch(e){}}
 
-    let currentRc = rcsList.at(0);
-    let currentMo = "МО-1";
-    let viewMode = "plan";
-    let selectedCentral = null;
-    let db = null;
-    let useCloud = false;
+function dur(ds){
+let s=new Date(ds),n=new Date();if(isNaN(s))return"—";
+let y=n.getFullYear()-s.getFullYear(),m=n.getMonth()-s.getMonth();
+if(n.getDate()<s.getDate())m--;if(m<0){y--;m+=12}
+let r=new Array();if(y>0)r.push(y+" г.");if(m>0)r.push(m+" мес.");
+return r.length?r.join(" "):"Менее месяца";
+}
 
-    let moMap = {};
-    rcsList.forEach(function(rc) {
-        moMap[rc] = new Array("МО-1", "МО-2", "МО-3", "МО-4", "МО-5");
-    });
-
-    let centralsData = new Array({
-        id: 1,
-        rc: "РЦ-1",
-        mo: "МО-1",
-        number: "ЦХМ №1",
-        sub: "Низкотемпературная",
-        start_date: "2021-05-15",
-        compressors: "4 × Bitzer 6FE-44Y-40P",
-        pos_x: 40,
-        pos_y: 40,
-        docs: new Array()
-    });
-
-    function saveLocal() {
-        try {
-            localStorage.setItem('fridge_mo_data_v4', JSON.stringify(centralsData));
-            localStorage.setItem('fridge_mo_map_v4', JSON.stringify(moMap));
-        } catch (e) {}
-    }
-
-    function loadLocal() {
-        try {
-            const savedData = localStorage.getItem('fridge_mo_data_v4');
-            const savedMap = localStorage.getItem('fridge_mo_map_v4');
-            if (savedData) centralsData = JSON.parse(savedData);
-            if (savedMap) moMap = JSON.parse(savedMap);
-        } catch (e) {}
-    }
-
-    function calculateDuration(dateString) {
-        const start = new Date(dateString);
-        const now = new Date();
-        if (isNaN(start.getTime())) return "Не указана";
-        let years = now.getFullYear() - start.getFullYear();
-        let months = now.getMonth() - start.getMonth();
-        if (now.getDate() < start.getDate()) months--;
-        if (months < 0) { years--; months += 12; }
-        let res = new Array();
-        if (years > 0) res.push(years + " г.");
-        if (months > 0) res.push(months + " мес.");
-        return res.length > 0 ? res.join(" ") : "Менее месяца";
-    }
-
-    function renderTabs() {
-        const container = document.getElementById('tabsContainer');
-        container.innerHTML = '';
-        rcsList.forEach(function(rc) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'tab-btn' + (rc === currentRc ? ' active' : '');
-            btn.textContent = rc;
-            btn.onclick = function() {
-                currentRc = rc;
-                const mos = moMap[currentRc] || new Array("МО-1");
-                if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
-                renderTabs();
-                renderMoTabs();
-                renderCentrals();
-            };
-            container.appendChild(btn);
-        });
-    }
-
-    function renderMoTabs() {
-        const container = document.getElementById('moTabsContainer');
-        container.innerHTML = '';
-        if (!moMap[currentRc]) moMap[currentRc] = new Array("МО-1");
-
-        centralsData.forEach(function(c) {
-            if (c.rc === currentRc && c.mo && moMap[currentRc].indexOf(c.mo) === -1) {
-                moMap[currentRc].push(c.mo);
-            }
-        });
-
-        const mos = moMap[currentRc];
-        if (mos.indexOf(currentMo) === -1) currentMo = mos.at(0);
-
-        mos.forEach(function(moName) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'mo-btn' + (moName === currentMo ? ' active' : '');
-            btn.textContent = "🏭 " + moName;
-            btn.onclick = function() {
-                currentMo = moName;
-                renderMoTabs();
-                renderCentrals();
-            };
-            container.appendChild(btn);
-        });
-    }
-
-    function addMachineRoom() {
-        if (!moMap[currentRc]) moMap[currentRc] = new Array();
-        const nextNum = moMap[currentRc].length + 1;
-        const name = prompt("Введите название нового машинного отделения для " + currentRc + ":", "МО-" + nextNum);
-        if (!name || !name.trim()) return;
-        const cleanName = name.trim();
-        if (moMap[currentRc].indexOf(cleanName) === -1) {
-            moMap[currentRc].push(cleanName);
-        }
-        currentMo = cleanName;
-        saveLocal();
-        renderMoTabs();
-        renderCentrals();
-    }
-
-    function renderCentrals() {
-        const area = document.getElementById('canvasArea');
-        const hint = document.getElementById('canvasHint');
-        area.innerHTML = '';
-        if (viewMode === 'plan') {
-            area.classList.remove('grid-mode');
-            area.appendChild(hint);
-        } else {
-            area.classList.add('grid-mode');
-        }
-
-        const list = centralsData.filter(function(c) {
-            return c.rc === currentRc && (c.mo || "МО-1") === currentMo;
-        });
-
-        if (list.length === 0) {
-            const empty = document.createElement('div');
-            empty.style.padding = '30px';
-            empty.style.color = '#64748b';
-            empty.textContent = 'В «' + currentMo + '» (' + currentRc + ') пока нет ЦХМ. Нажмите «+ Добавить ЦХМ».';
-            area.appendChild(empty);
-            return;
-        }
-
-        list.forEach(function(c, idx) {
-            const btn = document.createElement('div');
-            btn.className = 'central-big-btn';
-            const defaultX = 30 + (idx % 4) * 235;
-            const defaultY = 30 + Math.floor(idx / 4) * 150;
-            btn.style.left = (typeof c.pos_x === 'number' ? c.pos_x : defaultX) + 'px';
-            btn.style.top = (typeof c.pos_y === 'number' ? c.pos_y : defaultY) + 'px';
-            btn.innerHTML =
-                '<div class="number">' + c.number + '</div>' +
-                '<div class="sub">' + (c.sub || 'Нажмите для просмотра') + '</div>' +
-                (viewMode === 'plan' ? '<div class="drag-tag">✥ можно перетащить</div>' : '');
-            setupDragAndClick(btn, c);
-            area.appendChild(btn);
-        });
-    }
-
-    function setupDragAndClick(el, centralObj) {
-        let isDragging = false, hasMoved = false, startX = 0, startY = 0, origX = 0, origY = 0;
-        el.onpointerdown = function(e) {
-            if (viewMode !== 'plan') return;
-            isDragging = true; hasMoved = false;
-            startX = e.clientX; startY = e.clientY;
-            origX = parseInt(el.style.left, 10) || 0;
-            origY = parseInt(el.style.top, 10) || 0;
-            el.setPointerCapture(e.pointerId);
-        };
-        el.onpointermove = function(e) {
-            if (!isDragging || viewMode !== 'plan') return;
-            const dx = e.clientX - startX, dy = e.clientY - startY;
-            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
-            if (hasMoved) {
-                el.style.left = Math.max(0, origX + dx) + 'px';
-                el.style.top = Math.max(0, origY + dy) + 'px';
-            }
-        };
-        el.onpointerup = async function(e) {
-            if (viewMode !== 'plan') { openCentralInfo(centralObj.id); return; }
-            if (!isDragging) return;
-            isDragging = false;
-            el.releasePointerCapture(e.pointerId);
-            if (!hasMoved) {
-                openCentralInfo(centralObj.id);
-            } else {
-                centralObj.pos_x = parseInt(el.style.left, 10) || 0;
-                centralObj.pos_y = parseInt(el.style.top, 10) || 0;
-                saveLocal();
-                if (useCloud && db) {
-                    await db.from('centrals').update({ pos_x: centralObj.pos_x, pos_y: centralObj.pos_y }).eq('id', centralObj.id);
-                }
-            }
-        };
-    }
-
-    function openCentralInfo(id) {
-        selectedCentral = centralsData.find(function(item) { return item.id === id; });
-        if (!selectedCentral) return;
-        document.getElementById('mTitle').textContent = selectedCentral.rc + ' • ' + selectedCentral.number;
-        document.getElementById('mMoName').textContent = selectedCentral.mo || 'МО-1';
-        document.getElementById('mStartDate').textContent = new Date(selectedCentral.start_date).toLocaleDateString('ru-RU');
-        document.getElementById('mWorkDuration').textContent = calculateDuration(selectedCentral.start_date);
-        document.getElementById('mCompressors').textContent = selectedCentral.compressors;
-        renderDocs();
-        document.getElementById('infoModal').classList.add('open');
-    }
-
-    function renderDocs() {
-        const list = document.getElementById('mDocList');
-        list.innerHTML = '';
-        const docs = selectedCentral.docs || new Array();
-        if (docs.length === 0) {
-            list.innerHTML = '<li style="color:#64748b; font-size:14px;">Документов осмотра пока нет.</li>';
-            return;
-        }
-        docs.forEach(function(doc, index) {
-            const li = document.createElement('li');
-            li.className = 'doc-item';
-            li.innerHTML = '<div><a href="' + doc.url + '" download="' + doc.name + '" target="_blank">📎 ' + doc.name + '</a><div style="font-size:11px; color:#64748b;">Добавлено: ' + doc.date + '</div></div><button type="button" onclick="deleteDoc(' + index + ')">&times;</button>';
-            list.appendChild(li);
-        });
-    }
-
-    function updateMoSelectInModal(rcVal) {
-        const moSelect = document.getElementById('newMo');
-        moSelect.innerHTML = '';
-        const mos = moMap[rcVal] || new Array("МО-1");
-        mos.forEach(function(m) {
-            const opt = document.createElement('option');
-            opt.value = m; opt.textContent = m;
-            if (m === currentMo) opt.selected = true;
-            moSelect.appendChild(opt);
-        });
-    }
-
-    document.getElementById('btnOpenAdd').onclick = function() {
-        const select = document.getElementById('newRc');
-select.innerHTML = '';
-rcsList.forEach(function(rc) {
-const opt = document.createElement('option');
-opt.value = rc; opt.textContent = rc;
-if (rc === currentRc) opt.selected = true;
-select.appendChild(opt);
+function draw(){
+let rt=document.getElementById('rcTabs');rt.innerHTML='';
+rcs.forEach(r=>{
+let b=document.createElement('button');b.type='button';b.className='tab'+(r===curRc?' act':'');b.textContent=r;
+b.onclick=()=>{curRc=r;if(moMap[curRc].indexOf(curMo)<0)curMo=moMap[curRc][0];draw()};rt.appendChild(b);
 });
-updateMoSelectInModal(currentRc);
-document.getElementById('addModal').classList.add('open');
+let mt=document.getElementById('moTabs');mt.innerHTML='';
+list.forEach(c=>{if(c.rc===curRc&&c.mo&&moMap[curRc].indexOf(c.mo)<0)moMap[curRc].push(c.mo)});
+if(moMap[curRc].indexOf(curMo)<0)curMo=moMap[curRc][0];
+moMap[curRc].forEach(m=>{
+let b=document.createElement('button');b.type='button';b.className='mobtn'+(m===curMo?' act':'');b.textContent="🏭 "+m;
+b.onclick=()=>{curMo=m;draw()};mt.appendChild(b);
+});
+let f=document.getElementById('field');f.innerHTML='';
+f.className='field'+(mode==='grid'?' grid':'');
+let items=list.filter(c=>c.rc===curRc&&(c.mo||"МО-1")===curMo);
+if(!items.length){f.innerHTML='<p style="padding:25px;color:#64748b">Нет ЦХМ. Нажмите «+ Добавить ЦХМ».</p>';return}
+items.forEach((c,i)=>{
+let el=document.createElement('div');el.className='cxm';
+el.style.left=(typeof c.pos_x==='number'?c.pos_x:25+(i%4)*225)+'px';
+el.style.top=(typeof c.pos_y==='number'?c.pos_y:25+Math.floor(i/4)*135)+'px';
+el.innerHTML='<b>'+c.number+'</b><span>'+(c.sub||'Нажмите для просмотра')+'</span>'+(mode==='plan'?'<small>✥ перетащить</small>':'');
+let drag=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+el.onpointerdown=e=>{if(mode!=='plan')return;drag=true;moved=false;sx=e.clientX;sy=e.clientY;ox=parseInt(el.style.left)||0;oy=parseInt(el.style.top)||0;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(!drag)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>5||Math.abs(dy)>5)moved=true;if(moved){el.style.left=Math.max(0,ox+dx)+'px';el.style.top=Math.max(0,oy+dy)+'px'}};
+el.onpointerup=async e=>{
+if(mode!=='plan'){openInfo(c.id);return}
+if(!drag)return;drag=false;el.releasePointerCapture(e.pointerId);
+if(!moved)openInfo(c.id);
+else{c.pos_x=parseInt(el.style.left)||0;c.pos_y=parseInt(el.style.top)||0;save();if(cloud&&db)await db.from('centrals').update({pos_x:c.pos_x,pos_y:c.pos_y}).eq('id',c.id)}
 };
-document.getElementById('newRc').onchange = function(e) { updateMoSelectInModal(e.target.value); };
-document.getElementById('btnAddMoTop').onclick = addMachineRoom;
-document.getElementById('btnCloseInfo').onclick = function() { document.getElementById('infoModal').classList.remove('open'); };
-document.getElementById('btnCloseAdd').onclick = function() { document.getElementById('addModal').classList.remove('open'); };
-document.getElementById('btnViewPlan').onclick = function() {
-viewMode = 'plan';
-document.getElementById('btnViewPlan').classList.add('active');
-document.getElementById('btnViewGrid').classList.remove('active');
-renderCentrals();
-};
-document.getElementById('btnViewGrid').onclick = function() {
-viewMode = 'grid';
-document.getElementById('btnViewGrid').classList.add('active');
-document.getElementById('btnViewPlan').classList.remove('active');
-renderCentrals();
-};
-document.getElementById('addForm').onsubmit = async function(event) {
-event.preventDefault();
-const targetRc = document.getElementById('newRc').value;
-const targetMo = document.getElementById('newMo').value;
-const existingCount = centralsData.filter(function(c) { return c.rc === targetRc && c.mo === targetMo; }).length;
-const newRow = {
-id: Date.now(), rc: targetRc, mo: targetMo,
-number: document.getElementById('newNumber').value,
-sub: document.getElementById('newSub').value,
-start_date: document.getElementById('newDate').value,
-compressors: document.getElementById('newCompressors').value,
-pos_x: 30 + (existingCount % 4) * 235,
-pos_y: 30 + Math.floor(existingCount / 4) * 150,
-docs: new Array()
-};
-if (useCloud && db) {
-const res = await db.from('centrals').insert(new Array({
-rc: newRow.rc, mo: newRow.mo, number: newRow.number, sub: newRow.sub,
-start_date: newRow.start_date, compressors: newRow.compressors,
-pos_x: newRow.pos_x, pos_y: newRow.pos_y, docs: new Array()
-}));
-if (res.error) { alert('Ошибка базы: ' + res.error.message); return; }
-currentRc = targetRc; currentMo = targetMo;
-await loadCloud();
-} else {
-centralsData.push(newRow); saveLocal();
-currentRc = targetRc; currentMo = targetMo;
-renderTabs(); renderMoTabs(); renderCentrals();
+f.appendChild(el);
+});
 }
-document.getElementById('addModal').classList.remove('open');
-event.target.reset();
+
+function openInfo(id){
+sel=list.find(x=>x.id===id);if(!sel)return;
+document.getElementById('iTitle').textContent=sel.rc+' • '+sel.number;
+document.getElementById('iMo').textContent=sel.mo||'МО-1';
+document.getElementById('iDate').textContent=new Date(sel.start_date).toLocaleDateString('ru-RU');
+document.getElementById('iWork').textContent=dur(sel.start_date);
+document.getElementById('iComp').textContent=sel.compressors;
+drawDocs();document.getElementById('mInfo').classList.add('open');
+}
+function drawDocs(){
+let ul=document.getElementById('dList');ul.innerHTML='';
+let docs=sel.docs||new Array();
+if(!docs.length){ul.innerHTML='Документов нет';return}
+docs.forEach((d,i)=>{
+let li=document.createElement('li');
+li.innerHTML='📎 '+d.name+' ('+d.date+')×';
+ul.appendChild(li);
+});
+}
+async function delDoc(i){
+if(!confirm('Удалить?'))return;
+sel.docs.splice(i,1);
+if(cloud&&db)await db.from('centrals').update({docs:sel.docs}).eq('id',sel.id);else save();
+drawDocs();
+}
+document.getElementById('bAddMo').onclick=()=>{
+let n=prompt('Название нового МО для '+curRc+':','МО-'+(moMap[curRc].length+1));
+if(n&&n.trim()){let v=n.trim();if(moMap[curRc].indexOf(v)<0)moMap[curRc].push(v);curMo=v;save();draw()}
 };
-document.getElementById('btnDeleteCentral').onclick = async function() {
-if (!selectedCentral) return;
-if (!confirm('Удалить ' + selectedCentral.number + '?')) return;
-if (useCloud && db) {
-await db.from('centrals').delete().eq('id', selectedCentral.id);
-await loadCloud();
-} else {
-centralsData = centralsData.filter(function(c) { return c.id !== selectedCentral.id; });
-saveLocal(); renderCentrals();
+document.getElementById('bPlan').onclick=()=>{mode='plan';document.getElementById('bPlan').classList.add('act');document.getElementById('bGrid').classList.remove('act');draw()};
+document.getElementById('bGrid').onclick=()=>{mode='grid';document.getElementById('bGrid').classList.add('act');document.getElementById('bPlan').classList.remove('act');draw()};
+document.getElementById('cInfo').onclick=()=>document.getElementById('mInfo').classList.remove('open');
+document.getElementById('cAdd').onclick=()=>document.getElementById('mAdd').classList.remove('open');
+function fillMo(r){
+let s=document.getElementById('nMo');s.innerHTML='';
+(moMap[r]||new Array("МО-1")).forEach(m=>{let o=document.createElement('option');o.value=m;o.textContent=m;if(m===curMo)o.selected=true;s.appendChild(o)});
 }
-document.getElementById('infoModal').classList.remove('open');
+document.getElementById('bAddCxm').onclick=()=>{
+let s=document.getElementById('nRc');s.innerHTML='';
+rcs.forEach(r=>{let o=document.createElement('option');o.value=r;o.textContent=r;if(r===curRc)o.selected=true;s.appendChild(o)});
+fillMo(curRc);document.getElementById('mAdd').classList.add('open');
 };
-document.getElementById('fileInput').onchange = async function(event) {
-const files = event.target.files;
-if (!selectedCentral || files.length === 0) return;
-const label = document.getElementById('uploadBtnText');
-label.textContent = 'Загрузка...';
-const currentDocs = selectedCentral.docs || new Array();
-if (useCloud && db) {
-for (let i = 0; i < files.length; i++) {
-const file = files.item(i);
-const filePath = selectedCentral.id + '/' + Date.now() + '' + file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-const upRes = await db.storage.from('docs').upload(filePath, file);
-if (!upRes.error) {
-const urlRes = db.storage.from('docs').getPublicUrl(filePath);
-currentDocs.push({ name: file.name, date: new Date().toLocaleDateString('ru-RU'), url: urlRes.data.publicUrl });
-}
-}
-await db.from('centrals').update({ docs: currentDocs }).eq('id', selectedCentral.id);
-selectedCentral.docs = currentDocs;
-label.textContent = '+ Прикрепить файл / фото осмотра';
-event.target.value = ''; renderDocs();
-} else {
-for (let i = 0; i < files.length; i++) {
-const file = files.item(i);
-const reader = new FileReader();
-reader.onload = function(e) {
-currentDocs.push({ name: file.name, date: new Date().toLocaleDateString('ru-RU'), url: e.target.result });
-selectedCentral.docs = currentDocs;
-saveLocal(); renderDocs();
+document.getElementById('nRc').onchange=e=>fillMo(e.target.value);
+document.getElementById('fAdd').onsubmit=async e=>{
+e.preventDefault();
+let tr=document.getElementById('nRc').value,tm=document.getElementById('nMo').value;
+let cnt=list.filter(c=>c.rc===tr&&c.mo===tm).length;
+let row={id:Date.now(),rc:tr,mo:tm,number:document.getElementById('nNum').value,sub:document.getElementById('nSub').value,start_date:document.getElementById('nDate').value,compressors:document.getElementById('nComp').value,pos_x:25+(cnt%4)*225,pos_y:25+Math.floor(cnt/4)*135,docs:new Array()};
+if(cloud&&db){
+let {id,...clean}=row;
+let res=await db.from('centrals').insert(new Array(clean));
+if(res.error){alert(res.error.message);return}
+curRc=tr;curMo=tm;await loadCloud();
+}else{list.push(row);save();curRc=tr;curMo=tm;draw()}
+document.getElementById('mAdd').classList.remove('open');e.target.reset();
 };
-reader.readAsDataURL(file);
-}
-label.textContent = '+ Прикрепить файл / фото осмотра';
-event.target.value = '';
-}
+document.getElementById('bDel').onclick=async()=>{
+if(!sel||!confirm('Удалить '+sel.number+'?'))return;
+if(cloud&&db){await db.from('centrals').delete().eq('id',sel.id);await loadCloud()}
+else{list=list.filter(c=>c.id!==sel.id);save();draw()}
+document.getElementById('mInfo').classList.remove('open');
 };
-async function deleteDoc(index) {
-if (!confirm('Удалить документ?')) return;
-const updated = (selectedCentral.docs || new Array()).slice();
-updated.splice(index, 1);
-if (useCloud && db) {
-await db.from('centrals').update({ docs: updated }).eq('id', selectedCentral.id);
-} else { saveLocal(); }
-selectedCentral.docs = updated; renderDocs();
+document.getElementById('fIn').onchange=async e=>{
+let files=e.target.files;if(!sel||!files.length)return;
+let lbl=document.getElementById('upTxt');lbl.textContent='Загрузка...';
+if(!sel.docs)sel.docs=new Array();
+for(let i=0;i<files.length;i++){
+let f=files[i];
+if(cloud&&db){
+let p=sel.id+'/'+Date.now()+''+f.name.replace(/[^a-zA-Z0-9.-]/g,'_');
+let u=await db.storage.from('docs').upload(p,f);
+if(!u.error){let g=db.storage.from('docs').getPublicUrl(p);sel.docs.push({name:f.name,date:new Date().toLocaleDateString('ru-RU'),url:g.data.publicUrl})}
+}else{
+let r=new FileReader();
+r.onload=ev=>{sel.docs.push({name:f.name,date:new Date().toLocaleDateString('ru-RU'),url:ev.target.result});save();drawDocs()};
+r.readAsDataURL(f);
 }
-async function loadCloud() {
-const res = await db.from('centrals').select('*').order('id', { ascending: true });
-if (!res.error && res.data) centralsData = res.data;
-renderTabs(); renderMoTabs(); renderCentrals();
 }
-loadLocal(); renderTabs(); renderMoTabs(); renderCentrals();
-if (SUPABASE_URL.indexOf('http') === 0 && SUPABASE_KEY.length > 20) {
-const s = document.createElement('script');
-s.src = 'jsdelivr.net';
-s.onload = function() {
-db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-useCloud = true;
-const badge = document.getElementById('modeBadge');
-badge.textContent = 'Общая облачная база';
-badge.classList.add('cloud');
-loadCloud();
+if(cloud&&db){await db.from('centrals').update({docs:sel.docs}).eq('id',sel.id);drawDocs()}
+lbl.textContent='+ Прикрепить файл / фото';e.target.value='';
 };
+async function loadCloud(){
+let res=await db.from('centrals').select('*').order('id',{ascending:true});
+if(!res.error&&res.data)list=res.data;draw();
+}
+load();draw();
+if(SB_URL.indexOf('http')===0&&SB_KEY.length>20){
+let s=document.createElement('script');s.src='jsdelivr.net';
+s.onload=()=>{db=window.supabase.createClient(SB_URL,SB_KEY);cloud=true;let b=document.getElementById('badge');b.textContent='Облачная база';b.classList.add('cloud');loadCloud()};
 document.body.appendChild(s);
 }
+    </script>
+</body>
+</html>
